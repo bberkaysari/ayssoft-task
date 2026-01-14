@@ -1,14 +1,16 @@
+<!--
+  Alışveriş Sepeti Sayfası
+  - Sepetteki ürünleri listeleme
+  - Miktar güncelleme ve ürün çıkarma
+  - Sipariş özeti ve toplam fiyat hesaplama
+-->
 <template>
   <div class="min-h-screen bg-white">
     <!-- Header Section -->
     <div class="pt-32 pb-16 px-6 md:px-12 lg:px-24 border-b border-gray-100">
       <div class="max-w-7xl mx-auto">
         <!-- Breadcrumb -->
-        <nav class="text-xs font-thin tracking-[0.2em] text-gray-500 uppercase mb-6">
-          <router-link to="/" class="hover:text-black transition-colors">Ana Sayfa</router-link>
-          <span class="mx-2">/</span>
-          <span class="text-black">Sepet</span>
-        </nav>
+        <Breadcrumb current="Sepet" />
         
         <!-- Title -->
         <h1 class="font-thin text-5xl md:text-7xl tracking-[0.08em] uppercase text-gray-900 mb-4">
@@ -53,28 +55,6 @@
               @remove="cartStore.removeFromCart"
             />
           </div>
-                    >
-                      <span class="text-sm">−</span>
-                    </button>
-                    <span class="text-sm font-extralight w-8 text-center">{{ item.quantity }}</span>
-                    <button 
-                      @click="increaseQuantity(item.id)"
-                      class="w-8 h-8 flex items-center justify-center border border-gray-300 hover:border-black transition-colors"
-                    >
-                      <span class="text-sm">+</span>
-                    </button>
-                  </div>
-                  
-                  <button 
-                    @click="removeItem(item.id)"
-                    class="text-xs font-thin tracking-[0.2em] text-red-500 uppercase hover:text-red-700 transition-colors"
-                  >
-                    Kaldır
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
           
           <!-- Order Summary -->
           <div class="lg:col-span-1">
@@ -113,6 +93,7 @@
 <script setup>
 import { computed } from 'vue'
 import CartItem from '@/components/CartItem.vue'
+import Breadcrumb from '@/components/Breadcrumb.vue'
 import { useCartStore } from '@/stores/cart'
 
 const cartStore = useCartStore()

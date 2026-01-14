@@ -1,14 +1,16 @@
+<!--
+  Favoriler Sayfası
+  - Kullanıcının favori ürünlerini listeleme
+  - Favorilerden çıkarma işlemi
+  - Boş durum gösterimi
+-->
 <template>
   <div class="min-h-screen bg-white">
     <!-- Header Section -->
     <div class="pt-32 pb-16 px-6 md:px-12 lg:px-24 border-b border-gray-100">
       <div class="max-w-7xl mx-auto">
         <!-- Breadcrumb -->
-        <nav class="text-xs font-thin tracking-[0.2em] text-gray-500 uppercase mb-6">
-          <router-link to="/" class="hover:text-black transition-colors">Ana Sayfa</router-link>
-          <span class="mx-2">/</span>
-          <span class="text-black">Favoriler</span>
-        </nav>
+        <Breadcrumb current="Favoriler" />
         
         <!-- Title -->
         <h1 class="font-thin text-5xl md:text-7xl tracking-[0.08em] uppercase text-gray-900 mb-4">
@@ -56,6 +58,7 @@
 <script setup>
 import { computed } from 'vue'
 import ProductCard from '@/components/ProductCard.vue'
+import Breadcrumb from '@/components/Breadcrumb.vue'
 import { useFavoritesStore } from '@/stores/favorites'
 
 const favoritesStore = useFavoritesStore()

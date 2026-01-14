@@ -1,3 +1,9 @@
+<!--
+  Admin Kontrol Paneli
+  - Ürün ekleme, düzenleme, silme işlemleri
+  - Ürün listesi tablosu
+  - Custom ürünleri localStorage'da saklama
+-->
 <template>
   <div class="min-h-screen bg-gray-50">
     <!-- Admin Navbar -->
@@ -6,7 +12,7 @@
         <div class="flex items-center justify-between h-16">
           <div class="flex items-center space-x-8">
             <h1 class="text-lg font-thin tracking-[0.15em] uppercase">Admin Panel</h1>
-            <span class="text-sm text-gray-500">{{ products.length }} Ürün</span>
+            <span class="text-sm text-gray-500">{{ filteredProducts.length }} / {{ products.length }} Ürün</span>
           </div>
           <div class="flex items-center space-x-4">
             <router-link 
@@ -155,8 +161,8 @@
                   class="w-full px-4 py-3 border border-gray-300 text-sm font-extralight focus:outline-none focus:border-black"
                 >
                   <option value="">Seçiniz</option>
-                  <option v-for="cat in categories" :key="cat" :value="cat">
-                    {{ cat }}
+                  <option v-for="cat in categoriesForSelect" :key="cat.slug" :value="cat.slug">
+                    {{ cat.name }}
                   </option>
                 </select>
               </div>
@@ -312,10 +318,14 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAdminStore } from '@/stores/admin'
 import { useProductsStore } from '@/stores/products'
+import { useAdminProductsStore } from '@/stores/adminProducts'
+import { useToast } from '@/composables/useToast'
 
 const router = useRouter()
 const adminStore = useAdminStore()
 const productsStore = useProductsStore()
+const adminProductsStore = useAdminProductsStore()
+const { success, error } = useToast()
 
 const selectedCategory = ref('')
 const showAddModal = ref(false)
@@ -338,6 +348,26 @@ const formData = ref({
 
 const products = computed(() => productsStore.products)
 const categories = computed(() => productsStore.categories)
+
+// Kategori select'i için formatlama
+const categoriesForSelect = computed(() => {
+  const categoryMap = new Map()
+  
+  productsStore.products.forEach(product => {
+    if (product.category && typeof product.category === 'string') {
+      if (!categoryMap.has(product.category)) {
+        categoryMap.set(product.category, {
+          name: product.category.split('-').map(word => 
+            word.charAt(0).toUpperCase() + word.slice(1)
+          ).join(' '),
+          slug: product.category
+        })
+      }
+    }
+  })
+  
+  return Array.from(categoryMap.values())
+})
 
 const filteredProducts = computed(() => {
   if (!selectedCategory.value) return products.value
@@ -371,19 +401,36 @@ const confirmDelete = (product) => {
 }
 
 const handleAdd = () => {
-  productsStore.addProduct(formData.value)
-  closeModals()
-  resetForm()
+  const result = adminProductsStore.addProduct(formData.value)
+  
+  if (result.success) {
+    success(result.message)
+    selectedCategory.value = '' // Filtreyi temizle
+    closeModals()
+    resetForm()
+  } else {
+    error(result.message)
+  }
 }
 
 const handleUpdate = () => {
-  productsStore.updateProduct(editingProduct.value.id, formData.value)
-  closeModals()
-  resetForm()
+  const result = adminProductsStore.updateProduct(editingProduct.value.id, formData.value)
+  if (result.success) {
+    success(result.message)
+    closeModals()
+    resetForm()
+  } else {
+    error(result.message)
+  }
 }
 
 const handleDelete = () => {
-  productsStore.deleteProduct(productToDelete.value.id)
+  const result = adminProductsStore.deleteProduct(productToDelete.value.id)
+  if (result.success) {
+    success(result.message)
+  } else {
+    error(result.message)
+  }
   showDeleteModal.value = false
   productToDelete.value = null
 }

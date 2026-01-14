@@ -1,31 +1,72 @@
+<!--
+  Navigasyon Çubuğu
+  - Ana navigasyon menüsü
+  - Scroll'a göre renk değişimi (siyah -> beyaz)
+  - Sepet ve favori sayacı
+  - Mobil menü desteği
+  - Kullanıcı giriş/çıkış işlemleri
+-->
 <template>
   <nav 
     :class="[
-      'fixed top-0 left-0 right-0 z-50 transition-all duration-300 ',
+      'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
       isScrolled 
-        ? 'bg-gray/20 backdrop-blur-lg shadow-lg' 
-        : 'bg-gray/80 backdrop-blur-md border-transparent'
+        ? 'bg-white/95 backdrop-blur-lg shadow-lg' 
+        : 'bg-black/90 backdrop-blur-md'
     ]"
   >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16">
-        <!-- Sol Taraf - Scroll Links -->
-        <div class="flex items-center space-x-1">
+        <!-- Hamburger Menu (Mobil) -->
+        <button 
+          @click="mobileMenuOpen = !mobileMenuOpen"
+          :class="[
+            'md:hidden p-2 rounded transition-colors',
+            isScrolled 
+              ? 'text-gray-600 hover:text-black hover:bg-gray-100' 
+              : 'text-gray-300 hover:text-white hover:bg-white/10'
+          ]"
+        >
+          <svg v-if="!mobileMenuOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg v-else class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <!-- Sol Taraf - Scroll Links (Desktop) -->
+        <div class="hidden md:flex items-center space-x-1">
           <button 
             @click="scrollToSection('home')"
-            class="px-4 py-2 text-sm font-medium text-gray-700 hover:text-black hover:bg-gray-50 transition-all duration-200 rounded"
+            :class="[
+              'px-4 py-2 text-sm font-medium transition-all duration-200 rounded',
+              isScrolled 
+                ? 'text-gray-700 hover:text-black hover:bg-gray-100' 
+                : 'text-gray-300 hover:text-white hover:bg-white/10'
+            ]"
           >
             Ana Sayfa
           </button>
           <button 
             @click="scrollToSection('collection')"
-            class="px-4 py-2 text-sm font-medium text-gray-700 hover:text-black hover:bg-gray-50 transition-all duration-200 rounded"
+            :class="[
+              'px-4 py-2 text-sm font-medium transition-all duration-200 rounded',
+              isScrolled 
+                ? 'text-gray-700 hover:text-black hover:bg-gray-100' 
+                : 'text-gray-300 hover:text-white hover:bg-white/10'
+            ]"
           >
             Koleksiyon
           </button>
           <button 
             @click="scrollToSection('about')"
-            class="px-4 py-2 text-sm font-medium text-gray-700 hover:text-black hover:bg-gray-50 transition-all duration-200 rounded"
+            :class="[
+              'px-4 py-2 text-sm font-medium transition-all duration-200 rounded',
+              isScrolled 
+                ? 'text-gray-700 hover:text-black hover:bg-gray-100' 
+                : 'text-gray-300 hover:text-white hover:bg-white/10'
+            ]"
           >
             Hakkımızda
           </button>
@@ -36,7 +77,12 @@
           <!-- Favoriler -->
           <RouterLink 
             to="/favorites"
-            class="p-2 text-gray-600 hover:text-black hover:bg-gray-50 transition-all duration-200 relative group rounded"
+            :class="[
+              'p-2 transition-all duration-200 relative group rounded',
+              isScrolled 
+                ? 'text-gray-600 hover:text-black hover:bg-gray-100' 
+                : 'text-gray-300 hover:text-white hover:bg-white/10'
+            ]"
             title="Favorilerim"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -50,7 +96,12 @@
           <!-- Sepet -->
           <RouterLink 
             to="/cart"
-            class="p-2 text-gray-600 hover:text-black hover:bg-gray-50 transition-all duration-200 relative group rounded"
+            :class="[
+              'p-2 transition-all duration-200 relative group rounded',
+              isScrolled 
+                ? 'text-gray-600 hover:text-black hover:bg-gray-100' 
+                : 'text-gray-300 hover:text-white hover:bg-white/10'
+            ]"
             title="Sepetim"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -61,13 +112,18 @@
             </span>
           </RouterLink>
           
-          <div class="w-px h-6 bg-gray-200 mx-2"></div>
+          <div :class="['w-px h-6 mx-2 hidden sm:block', isScrolled ? 'bg-gray-200' : 'bg-gray-700']"></div>
           
           <!-- Giriş Yap / Kullanıcı İkonu -->
           <RouterLink 
             v-if="!authStore.isAuthenticated"
             to="/login"
-            class="px-4 py-2 text-sm font-thin tracking-[0.12em] text-black hover:text-gray-600 transition-colors uppercase"
+            :class="[
+              'px-4 py-2 text-sm font-thin tracking-[0.12em] transition-colors uppercase',
+              isScrolled 
+                ? 'text-black hover:text-gray-600' 
+                : 'text-white hover:text-gray-300'
+            ]"
           >
             Giriş Yap
           </RouterLink>
@@ -75,7 +131,12 @@
           <div v-else ref="dropdownRef" class="relative">
             <button 
               @click="showDropdown = !showDropdown"
-              class="p-2 text-gray-600 hover:text-black hover:bg-white rounded transition-colors"
+              :class="[
+                'p-2 rounded transition-colors',
+                isScrolled 
+                  ? 'text-gray-600 hover:text-black hover:bg-gray-100' 
+                  : 'text-gray-300 hover:text-white hover:bg-white/10'
+              ]"
               title="Hesap"
             >
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -104,6 +165,60 @@
         </div>
       </div>
     </div>
+
+    <!-- Mobil Menü -->
+    <Transition
+      enter-active-class="transition-all duration-300 ease-out"
+      enter-from-class="opacity-0 -translate-y-2"
+      enter-to-class="opacity-100 translate-y-0"
+      leave-active-class="transition-all duration-200 ease-in"
+      leave-from-class="opacity-100 translate-y-0"
+      leave-to-class="opacity-0 -translate-y-2"
+    >
+      <div 
+        v-if="mobileMenuOpen"
+        :class="[
+          'md:hidden border-t',
+          isScrolled ? 'bg-white border-gray-200' : 'bg-black border-gray-800'
+        ]"
+      >
+        <div class="px-4 py-4 space-y-2">
+          <button 
+            @click="scrollToSection('home'); mobileMenuOpen = false"
+            :class="[
+              'block w-full text-left px-4 py-3 text-sm font-medium transition-all duration-200 rounded',
+              isScrolled 
+                ? 'text-gray-700 hover:text-black hover:bg-gray-100' 
+                : 'text-gray-300 hover:text-white hover:bg-white/10'
+            ]"
+          >
+            Ana Sayfa
+          </button>
+          <button 
+            @click="scrollToSection('collection'); mobileMenuOpen = false"
+            :class="[
+              'block w-full text-left px-4 py-3 text-sm font-medium transition-all duration-200 rounded',
+              isScrolled 
+                ? 'text-gray-700 hover:text-black hover:bg-gray-100' 
+                : 'text-gray-300 hover:text-white hover:bg-white/10'
+            ]"
+          >
+            Koleksiyon
+          </button>
+          <button 
+            @click="scrollToSection('about'); mobileMenuOpen = false"
+            :class="[
+              'block w-full text-left px-4 py-3 text-sm font-medium transition-all duration-200 rounded',
+              isScrolled 
+                ? 'text-gray-700 hover:text-black hover:bg-gray-100' 
+                : 'text-gray-300 hover:text-white hover:bg-white/10'
+            ]"
+          >
+            Hakkımızda
+          </button>
+        </div>
+      </div>
+    </Transition>
   </nav>
 </template>
 
@@ -113,15 +228,18 @@ import { RouterLink, useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
 import { useFavoritesStore } from '@/stores/favorites'
+import { useToast } from '@/composables/useToast'
 
 const authStore = useAuthStore()
 const cartStore = useCartStore()
 const favoritesStore = useFavoritesStore()
 const router = useRouter()
 const route = useRoute()
+const { success } = useToast()
 const isScrolled = ref(false)
 const showDropdown = ref(false)
 const dropdownRef = ref(null)
+const mobileMenuOpen = ref(false)
 
 const handleScroll = () => {
   isScrolled.value = window.scrollY > 50
@@ -163,6 +281,7 @@ const performScroll = (sectionId) => {
 const handleLogout = () => {
   authStore.logout()
   showDropdown.value = false
+  success('Çıkış yapıldı')
   router.push('/')
 }
 

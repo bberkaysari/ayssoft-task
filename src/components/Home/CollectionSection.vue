@@ -1,3 +1,10 @@
+<!--
+  Koleksiyon Bölümü
+  - Tüm kategorileri grid düzende gösterir
+  - API'den kategorileri çeker: https://dummyjson.com/products/categories
+  - Her kategori için ilk ürünü thumbnail olarak kullanır
+  - Kategoriye tıklayınca o kategorinin ürünlerine yönlendirir
+-->
 <template>
   <section id="collection" class="min-h-screen bg-white py-24 md:py-32">
     <div class="max-w-[1800px] mx-auto px-6 md:px-12 lg:px-16">
@@ -52,29 +59,46 @@ const productsStore = useProductsStore()
 const loading = ref(true)
 const showAll = ref(false)
 
+// Kategorileri products store'dan al
 const categories = computed(() => {
-  const map = new Map()
-  productsStore.products.forEach(p => {
-    const cat = map.get(p.category)
-    cat ? cat.count++ : map.set(p.category, {
-      name: p.category,
-      slug: p.category,
-      image: p.thumbnail || p.images?.[0],
-      count: 1
-    })
+  // Her kategori için o kategorideki ilk ürünü bul (görsel için)
+  const categoryMap = new Map()
+  
+  productsStore.products.forEach(product => {
+    // category string değilse ya da yoksa atla
+    if (!product.category || typeof product.category !== 'string') {
+      return
+    }
+    
+    if (!categoryMap.has(product.category)) {
+      categoryMap.set(product.category, {
+        name: product.category.split('-').map(word => 
+          word.charAt(0).toUpperCase() + word.slice(1)
+        ).join(' '),
+        slug: product.category,
+        image: product.thumbnail || product.images?.[0],
+        count: 1
+      })
+    } else {
+      categoryMap.get(product.category).count++
+    }
   })
-  return Array.from(map.values())
+  
+  return Array.from(categoryMap.values())
 })
 
 const displayedCategories = computed(() => 
-  showAll.value ? categories.value : categories.value.slice(0, 11)
+  showAll.value ? categories.value : categories.value.slice(0, 12)
 )
 
-const hasMore = computed(() => categories.value.length > 11)
+const hasMore = computed(() => categories.value.length > 12)
 
 onMounted(async () => {
   try {
-    await productsStore.fetchProducts()
+    // Eğer ürünler yüklenmediyse yükle
+    if (productsStore.products.length === 0) {
+      await productsStore.fetchProducts()
+    }
   } finally {
     loading.value = false
   }

@@ -1,3 +1,9 @@
+<!--
+  Admin Giriş Sayfası
+  - Admin paneline erişim için giriş formu
+  - Default: username='admin', password='123456'
+  - Başarılı giriş sonrası dashboard'a yönlendirme
+-->
 <template>
   <div class="min-h-screen bg-white flex items-center justify-center py-20 px-4">
     <div class="max-w-md w-full">

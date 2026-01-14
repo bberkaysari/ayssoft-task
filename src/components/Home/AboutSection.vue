@@ -1,3 +1,9 @@
+<!--
+  Hakkımızda Bölümü
+  - Marka hikayesi ve değerler
+  - Görsel ve metin içeriği
+  - Minimal ve elegant tasarım
+-->
 <template>
   <section id="about" class="bg-white py-16 md:py-24 px-4">
     <div class="max-w-5xl mx-auto">
@@ -29,6 +35,4 @@
   </section>
 </template>
 
-<script setup>
-// No reactive data needed for this simple section
-</script>
+

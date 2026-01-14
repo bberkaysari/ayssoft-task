@@ -1,3 +1,10 @@
+<!--
+  Kategori Kart Bileşeni
+  - Tek bir kategoriyi gösterir
+  - Kategori görseli ve ismi
+  - Ürün sayısı bilgisi
+  - Kategoriye yönlendirme linki
+-->
 <template>
   <div 
     @click="handleClick"

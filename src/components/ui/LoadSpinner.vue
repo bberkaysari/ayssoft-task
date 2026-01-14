@@ -1,3 +1,9 @@
+<!--
+  Yükleme Animasyonu
+  - Sayfa yüklenirken gösterilen spinner
+  - Minimal ve elegant animasyon
+  - Tam ekran overlay
+-->
 <template>
   <div 
     :class="[

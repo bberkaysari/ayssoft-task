@@ -1,3 +1,10 @@
+<!--
+  Sepet Öğesi Bileşeni
+  - Sepetteki tek bir ürünü gösterir
+  - Miktar artırma/azaltma butonları
+  - Ürünü sepetten kaldırma
+  - Toplam fiyat hesaplama
+-->
 <template>
   <div class="grid grid-cols-[120px_1fr] md:grid-cols-[180px_1fr] gap-6 pb-6 border-b border-gray-100">
     <!-- Product Image -->
@@ -68,5 +75,5 @@ defineProps({
   }
 })
 
-defineEmits(['decrease', 'increase', 'remove'])
+defineEmits(['increase', 'decrease', 'remove'])
 </script>

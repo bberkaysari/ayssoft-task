@@ -1,12 +1,17 @@
+<!--
+  Toast Bildirim Bileşeni
+  - Basit bildirim gösterimi
+  - 4 tip: success, error, warning, info
+  - Otomatik kapanma
+-->
 <template>
   <Transition name="toast">
     <div 
       v-if="visible"
       :class="[
         'fixed top-24 right-6 z-[100] min-w-[300px] max-w-md',
-        'bg-white border shadow-xl',
-        'p-6',
-        typeClasses
+        'bg-white border shadow-xl p-6',
+        borderColor
       ]"
     >
       <div class="flex items-start gap-4">
@@ -26,16 +31,14 @@
           </svg>
         </div>
 
-        <!-- Content -->
-        <div class="flex-1 min-w-0">
-          <p class="text-sm font-extralight text-gray-900 tracking-wide">
-            {{ message }}
-          </p>
-        </div>
+        <!-- Message -->
+        <p class="flex-1 text-sm font-extralight text-gray-900 tracking-wide">
+          {{ message }}
+        </p>
 
-        <!-- Close Button -->
+        <!-- Close -->
         <button 
-          @click="close"
+          @click="visible = false"
           class="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -48,79 +51,50 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { computed } from 'vue'
+import { useToast } from '@/composables/useToast'
 
-const props = defineProps({
-  message: {
-    type: String,
-    required: true
-  },
-  type: {
-    type: String,
-    default: 'info', // success, error, warning, info
-    validator: (value) => ['success', 'error', 'warning', 'info'].includes(value)
-  },
-  duration: {
-    type: Number,
-    default: 3000
-  },
-  show: {
-    type: Boolean,
-    default: false
+const { message, type, visible } = useToast()
+
+const borderColor = computed(() => {
+  const colors = {
+    success: 'border-green-200',
+    error: 'border-red-200',
+    warning: 'border-yellow-200',
+    info: 'border-gray-200'
   }
+  return colors[type.value] || colors.info
 })
-
-const emit = defineEmits(['close'])
-
-const visible = ref(false)
-let timer = null
-
-const typeClasses = computed(() => {
-  switch (props.type) {
-    case 'success':
-      return 'border-green-200'
-    case 'error':
-      return 'border-red-200'
-    case 'warning':
-      return 'border-yellow-200'
-    default:
-      return 'border-gray-200'
-  }
-})
-
-const close = () => {
-  visible.value = false
-  if (timer) clearTimeout(timer)
-  emit('close')
-}
-
-watch(() => props.show, (newValue) => {
-  if (newValue) {
-    visible.value = true
-    if (props.duration > 0) {
-      timer = setTimeout(() => {
-        close()
-      }, props.duration)
-    }
-  } else {
-    visible.value = false
-  }
-}, { immediate: true })
 </script>
 
 <style scoped>
-.toast-enter-active,
+.toast-enter-active {
+  animation: toast-in 0.3s ease-out;
+}
+
 .toast-leave-active {
-  transition: all 0.3s ease;
+  animation: toast-out 0.3s ease-in;
 }
 
-.toast-enter-from {
-  opacity: 0;
-  transform: translateX(100%);
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
-.toast-leave-to {
-  opacity: 0;
-  transform: translateY(-20px);
+@keyframes toast-out {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
 }
 </style>

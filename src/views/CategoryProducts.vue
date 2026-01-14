@@ -1,14 +1,16 @@
+<!--
+  Kategori Ürünleri Sayfası
+  - Belirli bir kategorideki ürünleri listeler
+  - Fiyat aralığı ve sıralama filtreleri
+  - API'den kategori bazında ürün çekme
+-->
 <template>
   <div class="min-h-screen bg-white">
     <!-- Header Section -->
     <div class="pt-32 pb-16 px-6 md:px-12 lg:px-24 border-b border-gray-100">
       <div class="max-w-7xl mx-auto">
         <!-- Breadcrumb -->
-        <nav class="text-xs font-thin tracking-[0.2em] text-gray-500 uppercase mb-6">
-          <router-link to="/" class="hover:text-black transition-colors">Ana Sayfa</router-link>
-          <span class="mx-2">/</span>
-          <span class="text-black">{{ categoryName }}</span>
-        </nav>
+        <Breadcrumb :current="categoryName" />
         
         <!-- Category Title -->
         <h1 class="font-thin text-5xl md:text-7xl tracking-[0.08em] uppercase text-gray-900 mb-4">
@@ -28,7 +30,7 @@
     </div>
     
     <!-- Filters & Products -->
-    <div v-else-if="products.length > 0" class="py-16 px-6 md:px-12 lg:px-24">
+    <div v-else-if="categoryProducts.length > 0" class="py-16 px-6 md:px-12 lg:px-24">
       <div class="max-w-7xl mx-auto">
         <!-- Filters Section -->
         <div class="mb-12 pb-8 border-b border-gray-100">
@@ -108,18 +110,19 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useProductsStore } from '@/stores/products'
 import ProductCard from '@/components/ProductCard.vue'
+import Breadcrumb from '@/components/Breadcrumb.vue'
 
 const route = useRoute()
 const router = useRouter()
 const productsStore = useProductsStore()
 
-const loading = ref(true)
+const loading = computed(() => productsStore.loading)
 
-// Filter states
+// Filtre durumları
 const sortBy = ref('')
 const minPrice = ref(null)
 const maxPrice = ref(null)
@@ -129,16 +132,16 @@ const categoryName = computed(() => {
   return slug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
 })
 
-// Get products from store (reactive)
-const products = computed(() => {
+// Kategorideki ürünleri al
+const categoryProducts = computed(() => {
   const slug = route.params.slug
-  return productsStore.getProductsByCategory(slug)
+  return productsStore.products.filter(p => p.category === slug)
 })
 
 const filteredProducts = computed(() => {
-  let filtered = [...products.value]
+  let filtered = [...categoryProducts.value]
   
-  // Price range filter
+  // Fiyat aralığı filtresi
   if (minPrice.value !== null && minPrice.value !== '') {
     filtered = filtered.filter(p => p.price >= minPrice.value)
   }
@@ -146,7 +149,7 @@ const filteredProducts = computed(() => {
     filtered = filtered.filter(p => p.price <= maxPrice.value)
   }
   
-  // Sorting
+  // Sıralama
   if (sortBy.value) {
     switch (sortBy.value) {
       case 'price-asc':
@@ -173,14 +176,10 @@ const clearFilters = () => {
   maxPrice.value = null
 }
 
-onMounted(async () => {
-  try {
-    loading.value = true
-    await productsStore.fetchProducts()
-  } catch (error) {
-    console.error('Error fetching products:', error)
-  } finally {
-    loading.value = false
+onMounted(() => {
+  // Eğer ürünler yüklenmediyse yükle
+  if (productsStore.products.length === 0) {
+    productsStore.fetchProducts()
   }
 })
 </script>

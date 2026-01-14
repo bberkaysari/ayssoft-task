@@ -1,3 +1,9 @@
+/**
+ * Vue Router Yapılandırması
+ * - Tüm sayfa route'larını tanımlar
+ * - Kimlik doğrulama ve admin korumalı sayfalar için navigation guard'lar
+ * - Lazy loading ile performans optimizasyonu
+ */
 import { createRouter, createWebHistory } from 'vue-router'
 import Home from '../views/Home.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -15,6 +21,11 @@ const router = createRouter({
       path: '/category/:slug',
       name: 'category',
       component: () => import('../views/CategoryProducts.vue')
+    },
+    {
+      path: '/product/:id',
+      name: 'productDetail',
+      component: () => import('../views/ProductDetail.vue')
     },
     {
       path: '/login',
@@ -46,18 +57,18 @@ const router = createRouter({
   ]
 })
 
-// Navigation guard for protected routes
+// Korumalı sayfalar için navigation guard
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore()
   const adminStore = useAdminStore()
   
-  // Check admin auth
+  // Admin yetkilendirme kontrolü
   if (to.meta.requiresAdminAuth && !adminStore.isAdminAuthenticated) {
     next('/admin')
     return
   }
   
-  // Check user auth
+  // Kullanıcı yetkilendirme kontrolü
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     next('/login')
     return

@@ -1,3 +1,10 @@
+<!--
+  Giriş Formu Bileşeni
+  - Kullanıcı girişi ve yeni kayıt formu
+  - Form modu arası geçiş (login/register)
+  - Auth store ile kimlik doğrulama
+  - Toast bildirimleri ile geri bildirim
+-->
 <template>
   <div class="border border-gray-200 p-8 md:p-12">
     <!-- Title -->
@@ -86,7 +93,7 @@ defineEmits(['submit', 'footerClick'])
 
 const formData = reactive({})
 
-// Initialize form data
+// Form verilerini başlat
 watch(() => props.fields, (newFields) => {
   newFields.forEach(field => {
     if (!(field.name in formData)) {

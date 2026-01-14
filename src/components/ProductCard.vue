@@ -1,5 +1,12 @@
+<!--
+  Ürün Kart Bileşeni
+  - Tekrar kullanılabilir ürün kart tasarımı
+  - Favori ekleme/çıkarma işlemi
+  - Ürün detay sayfasına yönlendirme
+  - Fiyat, görsel ve stok bilgisi gösterimi
+-->
 <template>
-  <div class="group relative bg-white overflow-hidden">
+  <router-link :to="`/product/${product.id}`" class="group relative bg-white overflow-hidden block">
     <!-- Product Image -->
     <div class="relative aspect-[3/4] overflow-hidden bg-gray-100">
       <img 
@@ -13,7 +20,7 @@
       
       <!-- Favorite Button -->
       <button 
-        @click.stop="toggleFavorite"
+        @click.stop.prevent="toggleFavorite"
         :class="['absolute top-4 right-4 w-10 h-10 flex items-center justify-center backdrop-blur-sm rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 hover:scale-110', isFavorite ? 'bg-red-500' : 'bg-white/90 hover:bg-white']"
       >
         <svg 
@@ -29,7 +36,7 @@
       <!-- Quick Add to Cart -->
       <div class="absolute bottom-0 left-0 right-0 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out">
         <button 
-          @click.stop="addToCart"
+          @click.stop.prevent="addToCart"
           class="w-full bg-white/95 backdrop-blur-sm py-4 text-sm font-extralight tracking-[0.2em] uppercase hover:bg-black hover:text-white transition-all duration-300"
         >
           Sepete Ekle
@@ -77,13 +84,14 @@
         </span>
       </div>
     </div>
-  </div>
+  </router-link>
 </template>
 
 <script setup>
 import { computed } from 'vue'
 import { useCartStore } from '@/stores/cart'
 import { useFavoritesStore } from '@/stores/favorites'
+import { useToast } from '@/composables/useToast'
 
 const props = defineProps({
   product: { type: Object, required: true }
@@ -91,9 +99,18 @@ const props = defineProps({
 
 const cartStore = useCartStore()
 const favoritesStore = useFavoritesStore()
+const { success } = useToast()
 
 const isFavorite = computed(() => favoritesStore.isFavorite(props.product.id))
 
-const toggleFavorite = () => favoritesStore.toggleFavorite(props.product)
-const addToCart = () => cartStore.addToCart(props.product)
+const toggleFavorite = () => {
+  favoritesStore.toggleFavorite(props.product)
+  const message = isFavorite.value ? 'Favorilere eklendi' : 'Favorilerden çıkarıldı'
+  success(message)
+}
+
+const addToCart = () => {
+  cartStore.addToCart(props.product)
+  success('Sepete eklendi')
+}
 </script>
